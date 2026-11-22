@@ -1,3 +1,4 @@
+import { retainForm } from '../../../shared/navigation/query-memory';
 import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Session } from '../../../core/auth/session';
@@ -31,6 +32,9 @@ export class AlertFilters {
     },
     { validators: peruDateRange },
   );
+  constructor() {
+    retainForm('alertas/formulario', this.form);
+  }
   protected submit(): void {
     this.form.markAllAsTouched();
     if (!this.form.valid || this.busy()) return;

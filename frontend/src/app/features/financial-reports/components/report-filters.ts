@@ -1,3 +1,4 @@
+import { retainForm } from '../../../shared/navigation/query-memory';
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
@@ -58,6 +59,7 @@ export class ReportFilters {
     { validators: reportRange },
   );
   constructor() {
+    retainForm('reportes/formulario', this.form);
     if (this.auditor) this.loadAreas();
   }
   protected loadAreas(): void {

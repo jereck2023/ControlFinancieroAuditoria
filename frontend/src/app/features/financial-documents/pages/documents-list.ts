@@ -1,3 +1,4 @@
+import { retainQuery, keepValidPage } from '../../../shared/navigation/query-memory';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -47,6 +48,12 @@ export class DocumentsList {
     this.filtered().slice((this.page() - 1) * 10, this.page() * 10),
   );
   constructor() {
+    retainQuery('documentos', { search: this.search, area: this.area, page: this.page });
+    keepValidPage(
+      this.page,
+      () => this.filtered().length,
+      () => this.loading() || !!this.error(),
+    );
     this.load();
   }
   protected filter(search: string, area: string): void {
@@ -58,7 +65,6 @@ export class DocumentsList {
     this.loading.set(true);
     this.error.set('');
     this.documents.set([]);
-    this.page.set(1);
     this.api
       .list()
       .pipe(

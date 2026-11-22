@@ -1,3 +1,4 @@
+import { retainQuery, keepServerPage } from '../../../shared/navigation/query-memory';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HistoryApi } from '../data-access/history-api';
@@ -39,6 +40,16 @@ export class HistoryPage {
   protected readonly selected = signal<number | null>(null);
   protected readonly query = signal<HistoryQuery>({ pagina: 1, tamanoPagina: 20 });
   constructor() {
+    retainQuery('historial/consulta', { query: this.query });
+    keepServerPage(
+      () => this.query().pagina,
+      this.list.result,
+      this.list.loading,
+      (pagina) => {
+        this.query.update((query) => ({ ...query, pagina }));
+        this.load();
+      },
+    );
     this.load();
   }
   protected load(): void {

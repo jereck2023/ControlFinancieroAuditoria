@@ -49,6 +49,7 @@
       ><input
         #query
         id="area-search"
+        [value]="search()"
         class="form-control"
         type="search"
         placeholder="Nombre del área"
@@ -60,6 +61,7 @@
       ><select
         #status
         id="area-state"
+        [value]="state()"
         class="form-select"
         (change)="filter(search(), status.value)"
       >

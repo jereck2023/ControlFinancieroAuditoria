@@ -1,3 +1,4 @@
+import { retainForm } from '../navigation/query-memory';
 import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FieldError } from '../forms/field-error';
@@ -37,6 +38,9 @@ export class TraceFilters {
     },
     { validators: peruDateRange },
   );
+  constructor() {
+    retainForm(() => this.mode() + '/formulario', this.form);
+  }
   protected submit(): void {
     this.form.markAllAsTouched();
     if (this.form.valid && !this.busy()) this.apply.emit(this.form.getRawValue());

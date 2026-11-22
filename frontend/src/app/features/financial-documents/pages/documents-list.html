@@ -26,6 +26,7 @@
       ><input
         #query
         id="document-search"
+        [value]="search()"
         class="form-control"
         type="search"
         (input)="filter(query.value, area())"
@@ -37,12 +38,13 @@
       ><select
         #areaFilter
         id="document-area"
+        [value]="area()"
         class="form-select"
         (change)="filter(search(), areaFilter.value)"
       >
         <option value="">Todas las disponibles</option>
         @for (item of areas(); track item[0]) {
-          <option [value]="item[0]">{{ item[1] }}</option>
+          <option [value]="item[0]" [selected]="area() === '' + item[0]">{{ item[1] }}</option>
         }
       </select>
     </div>

@@ -22,6 +22,7 @@
       <input
         #query
         id="area-user-search"
+        [value]="search()"
         class="form-control"
         type="search"
         placeholder="Usuario o nombre completo"
@@ -33,6 +34,7 @@
       <select
         #status
         id="area-user-state"
+        [value]="state()"
         class="form-select"
         (change)="filter(search(), status.value)"
       >

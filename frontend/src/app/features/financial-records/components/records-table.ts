@@ -1,3 +1,4 @@
+import { retainQuery, keepValidPage } from '../../../shared/navigation/query-memory';
 import {
   Component,
   computed,
@@ -21,6 +22,7 @@ import { Pagination } from '../../../shared/ui/pagination';
   templateUrl: './records-table.html',
 })
 export class RecordsTable {
+  readonly stateKey = input('registros/tabla');
   readonly records = input.required<readonly RecordView[]>();
   readonly busy = input(false);
   readonly showIdSearch = input(false);
@@ -72,6 +74,17 @@ export class RecordsTable {
     this.filtered().slice((this.page() - 1) * 10, this.page() * 10),
   );
   constructor() {
+    retainQuery(() => this.stateKey(), {
+      idInput: this.idInput,
+      appliedId: this.appliedId,
+      search: this.search,
+      type: this.type,
+      area: this.area,
+      from: this.from,
+      until: this.until,
+      page: this.page,
+    });
+    keepValidPage(this.page, () => this.filtered().length, this.busy);
     effect(() => {
       const records = this.records();
       if (this.showIdSearch()) {
@@ -83,7 +96,6 @@ export class RecordsTable {
           ]).entries(),
         ]);
       }
-      this.page.set(1);
     });
   }
   protected applyId(): void {

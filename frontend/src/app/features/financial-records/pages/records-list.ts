@@ -1,3 +1,4 @@
+import { retainQuery } from '../../../shared/navigation/query-memory';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +28,7 @@ export class RecordsList {
   protected readonly downloadError = signal('');
   protected readonly recordId = signal<number | undefined>(undefined);
   constructor() {
+    retainQuery('registros/consulta', { recordId: this.recordId });
     this.load();
   }
   protected load(): void {

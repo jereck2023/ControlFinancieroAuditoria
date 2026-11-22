@@ -1,3 +1,4 @@
+import { retainQuery } from '../../../shared/navigation/query-memory';
 import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -50,6 +51,7 @@ export class AlertsPage {
   protected readonly notice = signal('');
   protected readonly conflict = signal('');
   constructor() {
+    retainQuery('alertas/consulta', { query: this.query });
     this.list.load(this.query());
     effect(() => {
       const result = this.list.result();

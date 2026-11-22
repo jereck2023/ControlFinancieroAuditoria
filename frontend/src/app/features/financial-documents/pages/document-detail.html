@@ -38,7 +38,11 @@
         Actualizar
       </button>
     </div>
-    <app-records-table [records]="records()" />
+    <app-records-table
+      [records]="records()"
+      [busy]="loading()"
+      [stateKey]="'documentos/' + item.documentoFinancieroId + '/registros'"
+    />
   </section>
   <p class="form-text mt-3">
     Los filtros afectan solo la tabla. La exportación incluye el documento completo con sus

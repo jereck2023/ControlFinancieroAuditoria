@@ -1,3 +1,4 @@
+import { retainQuery, keepValidPage } from '../../../shared/navigation/query-memory';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -51,13 +52,23 @@ export class UsersList {
     this.filtered().slice((this.page() - 1) * 10, this.page() * 10),
   );
   constructor() {
+    retainQuery('usuarios', {
+      search: this.search,
+      state: this.state,
+      area: this.area,
+      page: this.page,
+    });
+    keepValidPage(
+      this.page,
+      () => this.filtered().length,
+      () => this.loading() || !!this.error(),
+    );
     this.load();
   }
   protected load(): void {
     this.loading.set(true);
     this.error.set('');
     this.users.set([]);
-    this.page.set(1);
     forkJoin({ users: this.api.list(), areas: this.areasApi.list() })
       .pipe(
         takeUntilDestroyed(this.destroyRef),

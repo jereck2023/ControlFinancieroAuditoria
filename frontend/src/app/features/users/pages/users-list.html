@@ -24,6 +24,7 @@
       ><input
         #query
         id="user-search"
+        [value]="search()"
         class="form-control"
         type="search"
         placeholder="Usuario o nombre completo"
@@ -35,13 +36,16 @@
       ><select
         #areaFilter
         id="user-area"
+        [value]="area()"
         class="form-select"
         (change)="filter(search(), state(), areaFilter.value)"
       >
         <option value="all">Todas las áreas</option>
         <option value="null">Sin área</option>
         @for (areaItem of areas(); track areaItem.areaId) {
-          <option [value]="areaItem.areaId">{{ areaItem.nombre }}</option>
+          <option [value]="areaItem.areaId" [selected]="area() === '' + areaItem.areaId">
+            {{ areaItem.nombre }}
+          </option>
         }
       </select>
     </div>
@@ -50,6 +54,7 @@
       ><select
         #status
         id="user-state"
+        [value]="state()"
         class="form-select"
         (change)="filter(search(), status.value, area())"
       >

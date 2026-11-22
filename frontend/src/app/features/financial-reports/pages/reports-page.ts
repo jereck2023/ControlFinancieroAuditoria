@@ -1,3 +1,4 @@
+import { retainQuery, keepServerPage } from '../../../shared/navigation/query-memory';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize } from 'rxjs';
@@ -38,6 +39,20 @@ export class ReportsPage {
   protected readonly applied = signal<ReportSelection | null>(null);
   protected readonly downloading = signal(false);
   protected readonly downloadError = signal('');
+  constructor() {
+    retainQuery('reportes/consulta', { applied: this.applied });
+    keepServerPage(
+      () => this.applied()?.query.pagina ?? 1,
+      () => this.state.result()?.data ?? null,
+      this.state.loading,
+      (pagina) => {
+        const applied = this.applied();
+        if (applied) this.generate({ ...applied, query: { ...applied.query, pagina } });
+      },
+    );
+    const applied = this.applied();
+    if (applied) this.state.load(applied);
+  }
   protected generate(selection: ReportSelection): void {
     if (this.downloading()) return;
     this.downloadError.set('');

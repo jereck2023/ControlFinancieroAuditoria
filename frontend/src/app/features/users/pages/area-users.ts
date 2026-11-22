@@ -1,3 +1,4 @@
+import { retainQuery, keepValidPage } from '../../../shared/navigation/query-memory';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -39,6 +40,12 @@ export class AreaUsers {
   );
 
   constructor() {
+    retainQuery('usuarios-mi-area', { search: this.search, state: this.state, page: this.page });
+    keepValidPage(
+      this.page,
+      () => this.filtered().length,
+      () => this.loading() || !!this.error(),
+    );
     this.load();
   }
 
@@ -46,7 +53,6 @@ export class AreaUsers {
     if (this.loading()) return;
     this.users.set([]);
     this.error.set('');
-    this.page.set(1);
     this.loading.set(true);
     this.api
       .listMyArea()

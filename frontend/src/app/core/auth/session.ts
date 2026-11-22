@@ -1,6 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { readJwt, SessionIdentity } from './jwt';
+import { QueryMemory } from '../../shared/navigation/query-memory';
 
 export type SessionEnd =
   'logout' | 'expired' | 'unauthorized' | 'password-changed' | 'access-changed';
@@ -9,6 +10,7 @@ const STORAGE_KEY = 'cfa.access-token';
 @Injectable({ providedIn: 'root' })
 export class Session {
   private readonly router = inject(Router);
+  private readonly queries = inject(QueryMemory);
   private readonly destroyRef = inject(DestroyRef);
   private readonly identityState = signal<SessionIdentity | null>(null);
   private token: string | null = null;
@@ -49,6 +51,7 @@ export class Session {
     } catch {
       throw new Error('El navegador debe permitir el almacenamiento de sesión para ingresar.');
     }
+    this.queries.clear();
     this.endReason.set(null);
     this.activate(token, identity);
   }
@@ -71,6 +74,7 @@ export class Session {
   }
 
   end(reason: SessionEnd = 'logout'): void {
+    this.queries.clear();
     clearTimeout(this.timer);
     this.token = null;
     this.identityState.set(null);
