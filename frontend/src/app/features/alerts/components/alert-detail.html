@@ -5,9 +5,9 @@
   </div>
   <p class="alert-text">{{ alert().descripcion }}</p>
   <dl class="row">
-    <dt class="col-sm-4">Evento (hora de Perú)</dt>
+    <dt class="col-sm-4">Fecha del evento</dt>
     <dd class="col-sm-8">{{ alert().fechaHoraEvento | peruTimestamp }}</dd>
-    <dt class="col-sm-4">Detección (hora de Perú)</dt>
+    <dt class="col-sm-4">Fecha de detección</dt>
     <dd class="col-sm-8">{{ alert().fechaHoraDeteccion | peruTimestamp }}</dd>
     <dt class="col-sm-4">Regla</dt>
     <dd class="col-sm-8">
@@ -49,7 +49,7 @@
           : 'Sin revisión iniciada'
       }}
     </dd>
-    <dt class="col-sm-4">Inicio de revisión (hora de Perú)</dt>
+    <dt class="col-sm-4">Inicio de revisión</dt>
     <dd class="col-sm-8">
       @if (alert().fechaInicioRevisionUtc; as date) {
         {{ date | peruTimestamp }}
@@ -65,7 +65,7 @@
           : 'Sin cierre registrado'
       }}
     </dd>
-    <dt class="col-sm-4">Cierre (hora de Perú)</dt>
+    <dt class="col-sm-4">Fecha de cierre</dt>
     <dd class="col-sm-8">
       @if (alert().fechaCierreUtc; as date) {
         {{ date | peruTimestamp }}

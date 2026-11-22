@@ -20,9 +20,9 @@ import { AbstractControl } from '@angular/forms';
         La justificación debe tener entre 10 y 1000 caracteres después de quitar espacios al inicio
         y al final.
       } @else if (control().hasError('utcDate')) {
-        Ingrese una fecha y hora UTC válidas entre los años 0001 y 9999.
+        Ingrese una fecha y hora válidas entre los años 0001 y 9999.
       } @else if (control().hasError('peruDate')) {
-        Ingrese una fecha y hora de Perú válidas dentro del rango permitido.
+        Ingrese una fecha y hora válidas dentro del rango permitido.
       } @else if (control().hasError('operationDate')) {
         Ingrese una fecha válida entre los años 0001 y 9999.
       } @else if (control().hasError('pattern')) {

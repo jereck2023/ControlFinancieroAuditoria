@@ -20,27 +20,21 @@ import { PageHeader } from '../../shared/ui/page-header';
       </p>
     </section>
     <div class="row g-4">
-      @if (policy.can('read-alerts')) {
+      @if (policy.can('read-financial')) {
         <div class="col-md-6">
-          <a routerLink="/alertas" class="panel panel-body d-block h-100 text-decoration-none"
-            ><p class="eyebrow">SEGUIMIENTO</p>
-            <h2>Gestión de alertas →</h2>
+          <a routerLink="/documentos" class="panel panel-body d-block h-100 text-decoration-none"
+            ><p class="eyebrow">DOCUMENTOS FINANCIEROS</p>
+            <h2>Documentos importados →</h2>
             <p class="text-secondary mb-0">
-              Consulte evidencias, inicie la revisión y registre un cierre justificado.
+              Consulte documentos y exporte sus registros actuales.
             </p></a
           >
         </div>
-      }
-      @if (policy.can('detect-anomalies')) {
         <div class="col-md-6">
-          <a
-            routerLink="/deteccion-anomalias"
-            class="panel panel-body d-block h-100 text-decoration-none"
-            ><p class="eyebrow">REGLAS PREDEFINIDAS</p>
-            <h2>Detección de anomalías →</h2>
-            <p class="text-secondary mb-0">
-              Solicite una evaluación y consulte cuántas alertas nuevas generó el servidor.
-            </p></a
+          <a routerLink="/registros" class="panel panel-body d-block h-100 text-decoration-none"
+            ><p class="eyebrow">INFORMACIÓN ESTRUCTURADA</p>
+            <h2>Registros financieros →</h2>
+            <p class="text-secondary mb-0">Revise operaciones según su alcance autorizado.</p></a
           >
         </div>
       }
@@ -79,21 +73,27 @@ import { PageHeader } from '../../shared/ui/page-header';
           >
         </div>
       }
-      @if (policy.can('read-financial')) {
+      @if (policy.can('detect-anomalies')) {
         <div class="col-md-6">
-          <a routerLink="/documentos" class="panel panel-body d-block h-100 text-decoration-none"
-            ><p class="eyebrow">DOCUMENTOS FINANCIEROS</p>
-            <h2>Documentos importados →</h2>
+          <a
+            routerLink="/deteccion-anomalias"
+            class="panel panel-body d-block h-100 text-decoration-none"
+            ><p class="eyebrow">REGLAS PREDEFINIDAS</p>
+            <h2>Detección de anomalías →</h2>
             <p class="text-secondary mb-0">
-              Consulte documentos y exporte sus registros actuales.
+              Solicite una evaluación y consulte cuántas alertas nuevas generó el servidor.
             </p></a
           >
         </div>
+      }
+      @if (policy.can('read-alerts')) {
         <div class="col-md-6">
-          <a routerLink="/registros" class="panel panel-body d-block h-100 text-decoration-none"
-            ><p class="eyebrow">INFORMACIÓN ESTRUCTURADA</p>
-            <h2>Registros financieros →</h2>
-            <p class="text-secondary mb-0">Revise operaciones según su alcance autorizado.</p></a
+          <a routerLink="/alertas" class="panel panel-body d-block h-100 text-decoration-none"
+            ><p class="eyebrow">SEGUIMIENTO</p>
+            <h2>Gestión de alertas →</h2>
+            <p class="text-secondary mb-0">
+              Consulte evidencias, inicie la revisión y registre un cierre justificado.
+            </p></a
           >
         </div>
       }

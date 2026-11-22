@@ -28,7 +28,7 @@
         <thead>
           <tr>
             <th scope="col">ID</th>
-            <th scope="col">Fecha y hora (Perú)</th>
+            <th scope="col">Fecha y hora</th>
             <th scope="col">Usuario</th>
             <th scope="col">Actividad</th>
             <th scope="col">Resultado</th>
@@ -115,7 +115,7 @@
         <p role="status">Consultando actividad…</p>
       } @else if (detail.result(); as item) {
         <dl class="row">
-          <dt class="col-sm-3">Fecha y hora (Perú)</dt>
+          <dt class="col-sm-3">Fecha y hora</dt>
           <dd class="col-sm-9">{{ item.fechaHora | peruTimestamp }}</dd>
           <dt class="col-sm-3">Usuario</dt>
           <dd class="col-sm-9">

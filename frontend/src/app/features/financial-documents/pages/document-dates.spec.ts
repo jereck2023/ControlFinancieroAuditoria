@@ -46,7 +46,7 @@ describe('Importación en hora de Perú (páginas, HTTP simulado)', () => {
     http.expectOne('/api/documentos-financieros').flush([document]);
     await list.whenStable();
     const listElement = list.nativeElement as HTMLElement;
-    expect(listElement.querySelector('thead')?.textContent).toContain('Importación (hora de Perú)');
+    expect(listElement.querySelector('thead')?.textContent).toContain('Fecha de importación');
     expect(listElement.querySelector('tbody')?.textContent).toContain(expected);
     expect(listElement.querySelector('tbody')?.textContent).not.toContain('15/11/2026 09:53');
     const detail = TestBed.createComponent(DocumentDetail);
@@ -54,7 +54,7 @@ describe('Importación en hora de Perú (páginas, HTTP simulado)', () => {
     http.expectOne('/api/documentos-financieros/2014/registros').flush('[]');
     await detail.whenStable();
     const detailElement = detail.nativeElement as HTMLElement;
-    expect(detailElement.querySelector('dl')?.textContent).toContain('Importación (hora de Perú)');
+    expect(detailElement.querySelector('dl')?.textContent).toContain('Fecha de importación');
     expect(detailElement.querySelector('dl')?.textContent).toContain(expected);
     expect(detailElement.querySelector('dl')?.textContent).toContain('12');
     expect(detailElement.textContent).toContain('hash-qa');

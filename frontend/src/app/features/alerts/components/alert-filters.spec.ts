@@ -31,6 +31,8 @@ describe('Filtros de Alertas en hora de Perú', () => {
     await fixture.whenStable();
     expect(query?.fechaDesde).toBe('2026-11-15T04:59:59.0000000Z');
     expect(query?.fechaHasta).toBe('2026-11-15T05:00:00.9999999Z');
-    expect(el.textContent).toContain('hora de Perú');
+    expect(el.querySelector('label[for="alert-from"]')?.textContent).toBe('Desde');
+    expect(el.querySelector('label[for="alert-until"]')?.textContent).toBe('Hasta');
+    expect(el.textContent).not.toMatch(/Perú|UTC/);
   });
 });
