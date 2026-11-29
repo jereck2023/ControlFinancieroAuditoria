@@ -34,13 +34,6 @@ export const routes: Routes = [
           import('./features/alerts/pages/alerts-page').then((m) => m.AlertsPage),
       },
       {
-        path: 'deteccion-anomalias',
-        canActivate: [permissionGuard('detect-anomalies')],
-        title: 'Detección de anomalías | CFA',
-        loadComponent: () =>
-          import('./features/anomaly-detection/pages/detection-page').then((m) => m.DetectionPage),
-      },
-      {
         path: 'reportes-financieros',
         canActivate: [permissionGuard('read-reports')],
         title: 'Reportes financieros | CFA',

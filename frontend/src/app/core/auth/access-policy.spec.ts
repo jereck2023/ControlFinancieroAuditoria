@@ -19,7 +19,6 @@ describe('Administrative permissions', () => {
         roles.some((role) => role === 'PersonalArea' || role === 'JefeArea' || role === 'Auditor'),
       );
       expect(allows(roles, 'write-financial')).toBe(roles.includes('PersonalArea'));
-      expect(allows(roles, 'detect-anomalies')).toBe(false);
       for (const permission of ['read-alerts', 'manage-alerts'] as const)
         expect(allows(roles, permission)).toBe(
           roles.includes('Auditor') || roles.includes('JefeArea'),

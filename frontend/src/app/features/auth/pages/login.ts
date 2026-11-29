@@ -11,7 +11,7 @@ import { FieldError } from '../../../shared/forms/field-error';
 import { Feedback } from '../../../shared/ui/feedback';
 
 const REASONS: Record<SessionEnd, string> = {
-  logout: 'Ha cerrado su sesión en este navegador.',
+  logout: 'Ha cerrado su sesión correctamente.',
   expired: 'Su sesión ha vencido. Ingrese nuevamente sus credenciales.',
   unauthorized: 'La sesión dejó de ser válida. Ingrese nuevamente.',
   'password-changed': 'Contraseña actualizada. Inicie sesión con su nueva contraseña.',

@@ -36,11 +36,6 @@
           ><span aria-hidden="true">☷</span> Bitácora de actividades</a
         >
       }
-      @if (policy.can('detect-anomalies')) {
-        <a routerLink="/deteccion-anomalias" routerLinkActive="active" ariaCurrentWhenActive="page"
-          ><span aria-hidden="true">◈</span> Detección de anomalías</a
-        >
-      }
       @if (policy.can('read-alerts')) {
         <a routerLink="/alertas" routerLinkActive="active" ariaCurrentWhenActive="page"
           ><span aria-hidden="true">⚑</span> Gestión de alertas</a

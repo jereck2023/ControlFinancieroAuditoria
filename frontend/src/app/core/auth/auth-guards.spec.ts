@@ -16,15 +16,12 @@ describe('Navigation guards', () => {
   });
   const route = new ActivatedRouteSnapshot();
   it.each([['Auditor'], ['Administrador', 'Auditor'], ['JefeArea', 'Auditor']])(
-    'bloquea la pantalla manual y mantiene alertas para %j',
+    'permite consultar alertas para %j',
     (...roles) => {
       const state = TestBed.inject(Router).routerState.snapshot;
       TestBed.inject(Session).start(
         testToken({ 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': roles }),
       );
-      expect(
-        TestBed.runInInjectionContext(() => permissionGuard('detect-anomalies')(route, state)),
-      ).toEqual(TestBed.inject(Router).parseUrl('/acceso-denegado'));
       expect(
         TestBed.runInInjectionContext(() => permissionGuard('read-alerts')(route, state)),
       ).toBe(true);

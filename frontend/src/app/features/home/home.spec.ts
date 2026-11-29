@@ -55,6 +55,5 @@ describe('Accesos de Inicio en el orden del menú', () => {
       expect(card.querySelector('p.text-secondary.mb-0')?.textContent?.trim()).toBeTruthy();
     }
     expect(grid.querySelector('a[href="/inicio"]')).toBeNull();
-    expect(grid.querySelector('a[href="/deteccion-anomalias"]')).toBeNull();
   });
 });

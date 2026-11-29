@@ -11,7 +11,6 @@ export type Permission =
   | 'write-financial'
   | 'read-traceability'
   | 'read-reports'
-  | 'detect-anomalies'
   | 'read-alerts'
   | 'manage-alerts';
 
@@ -30,9 +29,6 @@ export function allows(roles: readonly Role[], permission: Permission): boolean 
       );
     case 'write-financial':
       return roles.includes('PersonalArea');
-    case 'detect-anomalies':
-      // The manual interface is temporarily hidden. Backend automation remains independent.
-      return false;
     case 'read-reports':
     case 'read-alerts':
     case 'manage-alerts':

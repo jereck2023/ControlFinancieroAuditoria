@@ -73,19 +73,6 @@ import { PageHeader } from '../../shared/ui/page-header';
           >
         </div>
       }
-      @if (policy.can('detect-anomalies')) {
-        <div class="col-md-6">
-          <a
-            routerLink="/deteccion-anomalias"
-            class="panel panel-body d-block h-100 text-decoration-none"
-            ><p class="eyebrow">REGLAS PREDEFINIDAS</p>
-            <h2>Detección de anomalías →</h2>
-            <p class="text-secondary mb-0">
-              Solicite una evaluación y consulte cuántas alertas nuevas generó el servidor.
-            </p></a
-          >
-        </div>
-      }
       @if (policy.can('read-alerts')) {
         <div class="col-md-6">
           <a routerLink="/alertas" class="panel panel-body d-block h-100 text-decoration-none"

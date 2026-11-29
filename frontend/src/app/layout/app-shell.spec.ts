@@ -62,7 +62,6 @@ describe('Orden institucional del menú y permisos acumulativos', () => {
       expect([...el.querySelectorAll('nav a')].map((a) => a.getAttribute('href'))).toEqual(
         expected,
       );
-      expect(el.querySelector('a[href="/deteccion-anomalias"]')).toBeNull();
       if (roles.includes('Administrador'))
         expect(el.querySelector('nav')?.textContent).toContain('Gestión de usuarios');
     },
