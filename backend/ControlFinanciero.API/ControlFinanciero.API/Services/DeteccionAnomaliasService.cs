@@ -1,7 +1,6 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Threading;
 using ControlFinanciero.API.Data;
 using ControlFinanciero.API.Models;
 using Microsoft.EntityFrameworkCore;

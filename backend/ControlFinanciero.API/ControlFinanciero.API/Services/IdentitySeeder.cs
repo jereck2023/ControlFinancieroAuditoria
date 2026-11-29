@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using ControlFinanciero.API.Constants;
 using ControlFinanciero.API.Models;
-using Microsoft.Extensions.Configuration;
 
 namespace ControlFinanciero.API.Services
 {
