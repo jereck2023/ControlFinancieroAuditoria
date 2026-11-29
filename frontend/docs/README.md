@@ -1,13 +1,25 @@
-# Documentación publicable y evidencias locales
+# Documentación técnica de CFA
 
-El estado vigente del proyecto está en [revision-tecnica-final.md](revision-tecnica-final.md) y [plan-validacion-integral.md](plan-validacion-integral.md). Los informes por entrega conservan resultados históricos; los cierres de O3 y O6 los complementan. No ejecutar otra vez las integraciones para leer o compilar este repositorio.
+## Instalación y arquitectura
 
-Se versionan las decisiones de arquitectura, contratos, limitaciones, informes de validación y las dos confirmaciones manuales de O10 en texto. Sus usuarios/IDs QA describen datos sintéticos de pruebas, no personas reales. Se omitió el nombre identificable del equipo SQL en los informes que lo contenían.
+- [Instalación del sistema](../../docs/despliegue/README.md)
+- [Ejecución y compilación del frontend](../README.md)
+- [Arquitectura del frontend](architecture.md)
 
-Las capturas, exportaciones XLSX y respuestas JSON crudas de `evidencias-*`, así como `scripts/o3/evidencias` y el inventario local generado de Git, se conservan en el equipo de trabajo y se excluyen mediante .gitignore. No se borraron. Algunos enlaces históricos apuntan a esos archivos locales: **un clon no incluirá esos anexos**, mientras que el resultado y las referencias de cada prueba permanecen documentados. Si se necesitan como anexos de sustentación, compartirlos separadamente después de revisar su contenido y destinatarios.
+## Módulos y validación
 
-Para compilar y ejecutar las pruebas automatizadas solo se requieren las fuentes, el asset local, package.json/package-lock.json, angular.json y los tsconfig incluidos. `npm ci`, `npm test` y `npm run build` no requieren las evidencias locales ni los arneses de integración.
+- [Conexión inicial con la API](integration.md) y [validación de los módulos 1 a 3](validation-modules-1-3.md).
+- [Documentos, registros e importación Excel](module-4.md).
+- [Historial de auditoría y bitácora de actividades](modules-5-6.md).
+- [Reportes financieros](module-7.md).
+- [Detección de anomalías](module-8.md) y [gestión de alertas](module-9.md).
+- [Plan de validación integral](plan-validacion-integral.md) y [revisión técnica](revision-tecnica-final.md).
+- [Validación de permisos, exportaciones, búsqueda por ID, auditoría y detección automática](validacion-final-cuatro-bloques.md).
 
-`scripts/*.mjs` y `scripts/o3` son herramientas manuales conservadas como código de pruebas. No son un segundo frontend, no se ejecutan por npm test/build y algunas realizan escrituras QA. Dependen de entorno SQL/API y fixtures históricos específicos; no se presentan como una suite de integración independiente reproducible en cualquier clon. El arnés O3 también necesita la copia temporal y su manifiesto, deliberadamente fuera de Git. No ejecutarlos contra datos reales ni para regenerar evidencias automáticamente.
+Los informes por módulo documentan el alcance y las pruebas de cada entrega. Consulte también la [protección del último administrador activo y las operaciones simultáneas](validacion-o3-correccion.md) y la [verificación del límite de 10 000 operaciones al exportar el detalle financiero](validacion-o6.md).
 
-Véase [preparacion-github.md](preparacion-github.md) para el conjunto candidato y los commits propuestos.
+## Anexos de pruebas
+
+El repositorio incluye los informes y las confirmaciones manuales de [apertura de exportaciones en Microsoft Excel](evidencias-bloque-3/o10-confirmacion-manual.md) y [navegación del sistema en Chrome y Edge](evidencias-bloque-3/o10-chrome-edge-manual.md). Los identificadores de prueba corresponden a datos sintéticos. Las capturas, exportaciones y respuestas sin procesar se conservan como anexos locales, por lo que algunos enlaces históricos no están disponibles en un clon.
+
+Los comandos de compilación y pruebas automatizadas no necesitan esos anexos. Los programas de `scripts/*.mjs` y `scripts/o3` corresponden a comprobaciones de integración con entornos y datos de prueba específicos. Algunos escriben en la base de datos. Ejecútelos solo en el entorno de pruebas autorizado y con los requisitos indicados en su informe.

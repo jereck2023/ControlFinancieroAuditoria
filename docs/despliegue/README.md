@@ -1,61 +1,63 @@
-# Entrega e instalación nueva de CFA
+# Instalación del sistema
 
-Guía para preparar una instalación nueva del sistema de control financiero y auditoría CFA.
+Instrucciones para una instalación nueva del Sistema Web de Control Financiero y Auditoría (CFA).
 
-## Archivos de entrega
+## Archivos de instalación
 
-- `sql/ControlFinancieroDB.sql`: esquema desde cero hasta `20261111005207_AgregarGestionAlertas`, generado con EF Core SQL Server 9.0.20 a partir de las 12 migraciones originales.
-- `herramientas/GenerarSqlCfa`: generador reproducible que compila las fuentes originales de esquema mediante enlaces; no inicia la API ni el inicializador de usuarios. Un interceptor bloquea cualquier apertura de conexión.
+- [ControlFinancieroDB.sql](sql/ControlFinancieroDB.sql): esquema y configuración inicial para SQL Server.
+- [GenerarSqlCfa](herramientas/GenerarSqlCfa): herramienta opcional para volver a generar el script desde las migraciones.
 
-El SQL no es un respaldo de datos: contiene estructura, historial técnico de EF y configuración inicial de tres reglas. No contiene cuentas, contraseñas, tokens, áreas QA ni operaciones financieras. Las tablas de Identity conservan sus columnas necesarias, como PasswordHash y AspNetUserTokens, sin valores de credenciales.
+## Estructura de la base de datos
 
-## Alcance del script
+El script incluye las 12 migraciones de EF Core SQL Server 9.0.20, hasta `20261111005207_AgregarGestionAlertas`. Crea 14 tablas de la aplicación e Identity, además de `__EFMigrationsHistory`. Incluye claves, índices, restricciones `CHECK`, columnas `RowVersion`, intercalación `Modern_Spanish_CI_AI` y dos triggers de protección del historial y la bitácora.
 
-Incluye 14 tablas de aplicación/Identity y la tabla técnica `__EFMigrationsHistory`, claves primarias y foráneas, índices, restricciones CHECK, columnas RowVersion, la intercalación Modern_Spanish_CI_AI y dos triggers de protección de trazabilidad. Las inserciones iniciales corresponden únicamente a reglas e historial EF.
+El script registra las migraciones aplicadas en `__EFMigrationsHistory` para evitar repetirlas. Utilícelo sobre una base nueva o con un historial de migraciones coherente con el esquema. No sirve para reparar objetos eliminados ni para restaurar datos de otra instalación.
 
-SHA-256 del SQL: `EAEB9C540BF2B201145B1AF62828C7ADBE57AED745BEFC0D9E3F9AB83047A319`.
+SHA-256 del script: `EAEB9C540BF2B201145B1AF62828C7ADBE57AED745BEFC0D9E3F9AB83047A319`.
 
-La operación SQL original que crea `TR_BitacorasActividades_Proteger` comienza con CREATE TRIGGER. Al quedar dentro del IF de un script idempotente, requiere su propio lote en SQL Server. El generador encapsula exactamente ese cuerpo en `EXEC(N'...')`, escapando las comillas, solo en el archivo de entrega. La migración original y el comportamiento del trigger no cambian. El trigger del historial ya usa SQL dinámico en su migración.
+## Procedimiento de instalación
 
-La idempotencia se basa en `__EFMigrationsHistory`: no repara un esquema arbitrario ni objetos eliminados manualmente. La ejecución inicial y su repetición deben comprobarse en una base nueva antes de utilizar el script en un entorno de destino; la generación y comprobación estática no sustituyen esa validación.
-
-## Instalación nueva: pasos que deberá realizar el responsable
-
-Ejecutar los siguientes pasos sobre una base nueva seleccionada expresamente para la instalación.
-
-1. Disponer de SQL Server 2022 y .NET 9; para compilar, SDK .NET 9 y las herramientas Node indicadas por el frontend. Conservar el repositorio completo, los archivos de proyecto y `frontend/package-lock.json`.
-2. Crear y seleccionar una base nueva independiente. El script no ejecuta CREATE DATABASE ni USE. No usar las bases existentes de trabajo o pruebas para ensayar la instalación.
-3. Ejecutar el SQL en esa base mediante SSMS o sqlcmd, con soporte de separadores GO y codificación UTF-8. Ejemplo con marcadores que deben sustituirse, sin credenciales incrustadas:
+1. Prepare SQL Server 2022 y el runtime de .NET 9. Si va a compilar desde el repositorio, utilice el SDK de .NET 9 y las versiones de Node.js y npm indicadas en el [README del frontend](../../frontend/README.md).
+2. Cree una base independiente para la instalación y compruebe el destino antes de ejecutar el SQL. El script no ejecuta `CREATE DATABASE` ni `USE`. La API tampoco crea ni migra el esquema al arrancar.
+3. Ejecute el script en la base seleccionada con SSMS o `sqlcmd`. Use UTF-8 y una herramienta que reconozca los separadores `GO`. Desde la raíz del repositorio, con autenticación integrada:
 
    ```text
    sqlcmd -S <INSTANCIA> -d <BASE_NUEVA> -E -b -f 65001 -i docs/despliegue/sql/ControlFinancieroDB.sql
    ```
 
-4. Configurar externamente `ConnectionStrings:DefaultConnection` con la base nueva y una identidad SQL autorizada. **El appsettings.json versionado apunta actualmente a ControlFinancieroDB: no iniciar la API con ese destino por defecto durante una instalación de revisión.** La aplicación no ejecuta Migrate ni EnsureCreated al arrancar; el esquema debe estar preparado previamente.
-5. Proporcionar mediante secretos de desarrollo o el mecanismo de secretos del entorno: `Jwt:Key` (al menos 32 bytes UTF-8), `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpirationMinutes` positivo (duración acordada: 30 minutos), `AdminInicial:Username` y `AdminInicial:Password`. No incorporar los valores al repositorio. La contraseña debe cumplir la política actual: al menos 12 caracteres, mayúscula, minúscula, número y símbolo.
-6. Iniciar la API. `Program.cs` llama a `IdentitySeeder.SeedRolesAsync` y `SeedAdminAsync`: se crean los roles faltantes Administrador, PersonalArea, JefeArea y Auditor, y el administrador inicial si no existe ese nombre de usuario. El administrador se crea activo, sin área y con cambio obligatorio de contraseña.
-7. Ingresar, completar el cambio obligatorio y crear las áreas y cuentas necesarias mediante las funciones autorizadas de CFA. No hay áreas ni operaciones financieras precargadas.
-8. Para el frontend, ejecutar `npm ci` y `npm run build` desde `frontend`. Publicar con una configuración de servidor que resuelva `/api` hacia el backend; el proxy y su excepción de certificado son exclusivamente de desarrollo local.
+4. Configure la conexión y los valores del apartado siguiente antes de arrancar la API. El `appsettings.json` versionado apunta a `ControlFinancieroDB`. Sobrescriba ese destino con la base autorizada para esta instalación.
+5. Para compilar el frontend, ejecute `npm ci` y `npm run build` desde `frontend`, con el archivo `package-lock.json` del repositorio. Publique la salida estática indicada en el [README del frontend](../../frontend/README.md). Sirva Angular y `/api` bajo el mismo origen HTTPS. Encamine `/api` al backend antes de aplicar el respaldo de navegación a `index.html`. La excepción de certificado del proxy se limita al desarrollo local.
 
-El inicializador exige que las dos opciones AdminInicial estén presentes en cada arranque, incluso si el usuario ya existe. Si existe, no restablece contraseña, estado ni asignación de rol.
+## Configuración inicial
 
-## Datos iniciales incluidos mediante migraciones
+Proporcione los valores mediante secretos de desarrollo o mediante el mecanismo protegido del entorno. Mantenga las credenciales y claves fuera del repositorio.
 
-| Regla | Configuración original |
-| --- | --- |
-| MODIFICACION_REITERADA | Activa; umbral 3, ventana de 30 minutos. |
-| FUERA_DE_HORARIO | Activa; 08:00–18:00, días 1,2,3,4,5. |
-| LOGIN_FALLIDO_REITERADO | Activa; umbral 5, ventana de 15 minutos. |
+- `ConnectionStrings:DefaultConnection`: conexión a la base preparada, con una identidad SQL autorizada.
+- `Jwt:Key`, `Jwt:Issuer` y `Jwt:Audience`: clave de firma de al menos 32 bytes en UTF-8, emisor y audiencia.
+- `Jwt:ExpirationMinutes`: duración positiva del token en minutos. CFA utiliza 30 minutos en la configuración acordada.
+- `AdminInicial:Username` y `AdminInicial:Password`: credenciales del administrador inicial. La contraseña requiere al menos 12 caracteres, una mayúscula, una minúscula, un número y un símbolo.
 
-Los marcadores de última evaluación se inicializan en NULL. El proceso periódico de detección se registra al iniciar la API y evalúa cada minuto. Los roles y el administrador se crean mediante código, no mediante el SQL entregado.
+Al arrancar, la API crea los roles faltantes (Administrador, PersonalArea, JefeArea y Auditor). Si el nombre configurado aún no existe, crea al administrador activo, sin área y con cambio obligatorio de contraseña. Las opciones de `AdminInicial` se requieren en cada arranque. Si la cuenta ya existe, conserva su contraseña, estado y rol.
 
-## Regeneración sin ejecutar migraciones
+Inicie sesión, complete el cambio de contraseña y cree las áreas y cuentas necesarias. El script no precarga usuarios, áreas ni operaciones financieras.
 
-Desde la raíz del repositorio, con SDK .NET 9 y acceso a las dependencias NuGet:
+### Reglas de anomalías
+
+Las tres reglas se instalan activas:
+
+- `MODIFICACION_REITERADA`: umbral de 3 modificaciones en 30 minutos.
+- `FUERA_DE_HORARIO`: horario de 08:00 a 18:00, de lunes a viernes.
+- `LOGIN_FALLIDO_REITERADO`: umbral de 5 intentos en 15 minutos.
+
+La fecha de última evaluación empieza en `NULL`. La API ejecuta la detección automática cada minuto mientras está en funcionamiento.
+
+## Generación del script SQL
+
+Desde la raíz del repositorio, con el SDK de .NET 9 y acceso a NuGet:
 
 ```text
 dotnet restore docs/despliegue/herramientas/GenerarSqlCfa/GenerarSqlCfa.csproj
 dotnet run --project docs/despliegue/herramientas/GenerarSqlCfa/GenerarSqlCfa.csproj --configuration Release --no-restore -- <RUTA_SQL_NUEVA>
 ```
 
-El generador usa IMigrator.GenerateScript con la opción Idempotent, nunca Migrate. Indicar siempre una ruta de salida nueva: rechaza sobrescribir el SQL o su manifiesto de comprobación. Este último es un informe técnico local y no forma parte de la entrega académica. Los binarios y archivos obj de la herramienta están excluidos de Git.
+Use una ruta de salida nueva. La herramienta genera el SQL idempotente y un manifiesto de comprobación sin iniciar la API ni aplicar migraciones. Pruebe cualquier script regenerado en una base nueva, incluida una segunda ejecución, antes de usarlo en el entorno de destino.
