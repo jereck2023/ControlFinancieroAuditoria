@@ -9,7 +9,7 @@ import { ReportAmount } from './report-amount';
   template: `<div class="table-responsive">
     <table class="table">
       <caption class="visually-hidden">
-        Detalle financiero paginado por el servidor
+        Detalle financiero
       </caption>
       <thead>
         <tr>

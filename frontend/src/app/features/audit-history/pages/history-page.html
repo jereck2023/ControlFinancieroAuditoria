@@ -23,7 +23,7 @@
     <div class="table-responsive">
       <table class="table">
         <caption class="visually-hidden">
-          Historial de auditoría paginado por el servidor
+          Historial de auditoría
         </caption>
         <thead>
           <tr>
@@ -75,7 +75,7 @@
           } @empty {
             <tr>
               <td colspan="7" class="empty-state">
-                No se encontraron eventos con los filtros y permisos actuales.
+                No se encontraron eventos con los filtros aplicados.
               </td>
             </tr>
           }
@@ -91,7 +91,7 @@
   }
 </section>
 <p class="form-text mt-3">
-  La paginación y los filtros se aplican en el servidor. Los eventos son de solo lectura.
+  Los eventos registrados son de solo lectura.
 </p>
 @if (selected() !== null) {
   <app-information-dialog [title]="'Cambios del historial ' + selected()" (dismiss)="closeDetail()">

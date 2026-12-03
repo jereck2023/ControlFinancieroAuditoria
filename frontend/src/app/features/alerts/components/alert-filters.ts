@@ -3,6 +3,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Session } from '../../../core/auth/session';
 import { FieldError } from '../../../shared/forms/field-error';
+import { AreaFilter } from '../../areas/components/area-filter';
 import {
   optionalId,
   optionalPeruDate,
@@ -10,9 +11,10 @@ import {
   peruQueryDate,
 } from '../../../shared/traceability/trace-query';
 import { AlertState, AlertQuery } from '../models/requests/alert-requests';
+import { alertRules } from '../models/alert-rules';
 @Component({
   selector: 'app-alert-filters',
-  imports: [ReactiveFormsModule, FieldError],
+  imports: [ReactiveFormsModule, FieldError, AreaFilter],
   templateUrl: './alert-filters.html',
 })
 export class AlertFilters {
@@ -20,6 +22,7 @@ export class AlertFilters {
   readonly apply = output<AlertQuery>();
   private readonly fb = inject(FormBuilder);
   protected readonly auditor = inject(Session).identity()?.roles.includes('Auditor') ?? false;
+  protected readonly rules = alertRules;
   protected readonly form = this.fb.group(
     {
       estado: this.fb.nonNullable.control<AlertState | ''>(''),

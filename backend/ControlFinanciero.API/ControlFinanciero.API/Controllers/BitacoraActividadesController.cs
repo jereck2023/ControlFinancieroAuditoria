@@ -24,6 +24,7 @@ namespace ControlFinanciero.API.Controllers
         [HttpGet]
         public async Task<IActionResult> ObtenerActividades(
             [FromQuery] int? usuarioId,
+            [FromQuery] int? areaId,
             [FromQuery] int? documentoFinancieroId,
             [FromQuery] string? tipoActividad,
             [FromQuery] DateTime? fechaDesde,
@@ -51,6 +52,10 @@ namespace ControlFinanciero.API.Controllers
                     mensaje = "El identificador del usuario no es válido."
                 });
 
+            var esAuditor = User.IsInRole(Roles.Auditor);
+            if (esAuditor && areaId is <= 0)
+                return BadRequest(new { mensaje = "El área seleccionada no es válida." });
+
             if (documentoFinancieroId.HasValue &&
                 documentoFinancieroId.Value <= 0)
                 return BadRequest(new
@@ -69,10 +74,14 @@ namespace ControlFinanciero.API.Controllers
                 .AsNoTracking()
                 .AsQueryable();
 
-            if (!User.IsInRole(Roles.Auditor))
+            if (!esAuditor)
             {
                 consulta = consulta.Where(b =>
                     b.AreaId == usuario.AreaId);
+            }
+            else if (areaId.HasValue)
+            {
+                consulta = consulta.Where(b => b.AreaId == areaId.Value);
             }
 
             if (usuarioId.HasValue)

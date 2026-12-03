@@ -28,9 +28,8 @@ import { ReportAmount } from './report-amount';
       </div>
     </div>
     <p class="form-text mb-4">
-      Totales de todo el período filtrado, independientemente de la página. La diferencia no
-      representa saldo disponible ni presupuesto restante. Los importes se muestran sin asignar una
-      moneda que la API no especifica.
+      Los totales corresponden a todo el período consultado. La diferencia no representa saldo
+      disponible ni presupuesto restante.
     </p>`,
   styles: `
     .report-total {

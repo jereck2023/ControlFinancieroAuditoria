@@ -3,6 +3,7 @@ import { HttpParams } from '@angular/common/http';
 
 export interface TraceFiltersValue {
   usuarioId: number | null;
+  areaId: number | null;
   documentoFinancieroId: number | null;
   registroFinancieroId: number | null;
   tipoAccion: '' | 'Creacion' | 'Modificacion';
@@ -13,6 +14,7 @@ export interface TraceFiltersValue {
 }
 export interface TraceQueryBase {
   usuarioId?: number;
+  areaId?: number;
   documentoFinancieroId?: number;
   fechaDesde?: string;
   fechaHasta?: string;
@@ -94,6 +96,7 @@ export function baseTraceQuery(value: TraceFiltersValue): TraceQueryBase {
     pagina: 1,
     tamanoPagina: value.tamanoPagina,
     ...(value.usuarioId !== null ? { usuarioId: value.usuarioId } : {}),
+    ...(value.areaId !== null ? { areaId: value.areaId } : {}),
     ...(value.documentoFinancieroId !== null
       ? { documentoFinancieroId: value.documentoFinancieroId }
       : {}),

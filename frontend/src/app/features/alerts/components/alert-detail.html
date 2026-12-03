@@ -9,11 +9,10 @@
     <dd class="col-sm-8">{{ alert().fechaHoraEvento | peruTimestamp }}</dd>
     <dt class="col-sm-4">Fecha de detección</dt>
     <dd class="col-sm-8">{{ alert().fechaHoraDeteccion | peruTimestamp }}</dd>
-    <dt class="col-sm-4">Regla</dt>
+    <dt class="col-sm-4">Regla de detección</dt>
     <dd class="col-sm-8">
-      {{ alert().nombreRegla }} · ID {{ alert().reglaAnomaliaId
-      }}<span class="d-block small text-secondary">{{ alert().codigoRegla }}</span
-      ><span class="d-block alert-text">{{ alert().descripcionRegla }}</span>
+      {{ ruleName(alert()) }}
+      <span class="d-block alert-text">{{ alert().descripcionRegla }}</span>
     </dd>
     <dt class="col-sm-4">Usuario del evento</dt>
     <dd class="col-sm-8">

@@ -1,8 +1,21 @@
 <section class="panel panel-body mb-4" aria-label="Filtros de consulta">
   <form [formGroup]="form" (ngSubmit)="submit()">
-    <fieldset [disabled]="busy()">
+    <fieldset class="d-flex flex-column gap-3" [disabled]="busy()">
       <div class="row g-3">
-        <div class="col-sm-6 col-xl-3">
+        @if (auditor) {
+          <div
+            class="col-xl"
+            [class.col-lg]="mode() === 'activity'"
+            [class.col-xl-3]="mode() === 'history'"
+          >
+            <app-area-filter fieldId="trace-area" [control]="form.controls.areaId" />
+          </div>
+        }
+        <div
+          class="col-sm-6 col-xl"
+          [class.col-lg]="mode() === 'activity'"
+          [class.col-xl-2]="mode() === 'history' && auditor"
+        >
           <label for="trace-user" class="form-label">ID de usuario</label
           ><input
             id="trace-user"
@@ -15,7 +28,11 @@
             aria-describedby="trace-user-error"
           /><app-field-error [control]="form.controls.usuarioId" errorId="trace-user-error" />
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div
+          class="col-sm-6 col-xl"
+          [class.col-lg]="mode() === 'activity'"
+          [class.col-xl-2]="mode() === 'history' && auditor"
+        >
           <label for="trace-document" class="form-label">ID de documento</label
           ><input
             id="trace-document"
@@ -32,7 +49,7 @@
           />
         </div>
         @if (mode() === 'history') {
-          <div class="col-sm-6 col-xl-3">
+          <div class="col-sm-6 col-xl" [class.col-xl-3]="auditor">
             <label for="trace-record" class="form-label">ID de registro financiero</label
             ><input
               id="trace-record"
@@ -48,7 +65,7 @@
               errorId="trace-record-error"
             />
           </div>
-          <div class="col-sm-6 col-xl-3">
+          <div class="col-sm-6 col-xl" [class.col-xl-2]="auditor">
             <label for="trace-action" class="form-label">Acción</label
             ><select id="trace-action" class="form-select" formControlName="tipoAccion">
               <option value="">Todas</option>
@@ -56,21 +73,31 @@
               <option value="Modificacion">Modificación</option>
             </select>
           </div>
-        } @else {
-          <div class="col-sm-6 col-xl-6">
-            <label for="trace-activity" class="form-label">Tipo de actividad exacto</label
-            ><input
-              id="trace-activity"
-              class="form-control"
-              formControlName="tipoActividad"
-              placeholder="Ej.: LoginExitoso"
-              aria-describedby="trace-activity-help"
-            /><small id="trace-activity-help" class="form-text"
-              >Utilice el tipo tal como aparece en la bitácora.</small
-            >
-          </div>
         }
-        <div class="col-sm-6 col-xl-4">
+      </div>
+      @if (mode() === 'activity') {
+        <div>
+          <label for="trace-activity" class="form-label">Tipo de actividad</label
+          ><input
+            id="trace-activity"
+            class="form-control"
+            formControlName="tipoActividad"
+            list="trace-activity-options"
+            placeholder="Ej.: Inicio de sesión correcto"
+            aria-describedby="trace-activity-help"
+          />
+          <datalist id="trace-activity-options">
+            @for (option of activityOptions; track option) {
+              <option [value]="option"></option>
+            }
+          </datalist>
+          <small id="trace-activity-help" class="form-text"
+            >Seleccione una sugerencia o escriba el tipo completo.</small
+          >
+        </div>
+      }
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-4">
           <label for="trace-from" class="form-label">Desde</label
           ><input
             id="trace-from"
@@ -83,7 +110,7 @@
             aria-describedby="trace-from-error"
           /><app-field-error [control]="form.controls.fechaDesde" errorId="trace-from-error" />
         </div>
-        <div class="col-sm-6 col-xl-4">
+        <div class="col-sm-6 col-lg-4">
           <label for="trace-until" class="form-label">Hasta</label
           ><input
             id="trace-until"
@@ -96,7 +123,7 @@
             aria-describedby="trace-until-error"
           /><app-field-error [control]="form.controls.fechaHasta" errorId="trace-until-error" />
         </div>
-        <div class="col-sm-6 col-xl-4">
+        <div class="col-lg-4">
           <label for="trace-size" class="form-label">Resultados por página</label
           ><select id="trace-size" class="form-select" formControlName="tamanoPagina">
             <option [ngValue]="10">10</option>
@@ -107,16 +134,11 @@
         </div>
       </div>
       @if (form.hasError('dateRange') && form.touched) {
-        <p role="alert" class="field-error mt-3">
+        <p role="alert" class="field-error mb-0">
           La fecha inicial no puede superar la fecha final.
         </p>
       }
-      <p class="form-text mt-3">
-        Los identificadores son opcionales. El
-        servidor limita la consulta a su alcance autorizado. El filtro Hasta incluye todo el segundo
-        seleccionado.
-      </p>
-      <div class="d-flex gap-2 mt-3">
+      <div class="d-flex flex-wrap gap-2">
         <button type="submit" class="btn btn-primary">
           {{ busy() ? 'Consultando…' : 'Consultar' }}</button
         ><button type="button" class="btn btn-outline-secondary" (click)="clear()">

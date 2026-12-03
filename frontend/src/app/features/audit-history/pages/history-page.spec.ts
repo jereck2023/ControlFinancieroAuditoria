@@ -5,6 +5,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
 import { HistoryPage } from './history-page';
 import { stubDialogMethods } from '../../../shared/ui/dialog-test-support';
+import { Session } from '../../../core/auth/session';
 
 describe('History consultation UI (mocked HTTP)', () => {
   let restoreDialog: () => void;
@@ -113,5 +114,41 @@ describe('History consultation UI (mocked HTTP)', () => {
     expect(element.querySelector('dialog')).toBeNull();
     expect(element.querySelector('tbody')?.textContent).toContain('Usuario QA');
     http.expectNone((item) => item.url === '/api/historial-auditoria');
+  });
+  it('preserves the selected area when moving to the next page as Auditor', async () => {
+    TestBed.overrideProvider(Session, { useValue: { identity: () => ({ roles: ['Auditor'] }) } });
+    const fixture = TestBed.createComponent(HistoryPage);
+    const http = TestBed.inject(HttpTestingController);
+    const page = { pagina: 1, tamanoPagina: 20, totalRegistros: 21, totalPaginas: 2, registros: [row] };
+    http.expectOne((req) => req.url === '/api/historial-auditoria').flush(page);
+    await fixture.whenStable();
+    http.expectOne('/api/areas').flush([{ areaId: 2, nombre: 'Área histórica', activo: false }]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const area = el.querySelector<HTMLSelectElement>('#trace-area')!;
+    area.selectedIndex = 1;
+    area.dispatchEvent(new Event('change', { bubbles: true }));
+    const record = el.querySelector<HTMLInputElement>('#trace-record')!;
+    record.value = '8';
+    record.dispatchEvent(new Event('input', { bubbles: true }));
+    el.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    http
+      .expectOne((req) =>
+        req.url === '/api/historial-auditoria' &&
+        req.params.get('areaId') === '2' &&
+        req.params.get('registroFinancieroId') === '8' &&
+        req.params.get('pagina') === '1',
+      )
+      .flush(page);
+    await fixture.whenStable();
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Siguiente')!.click();
+    http
+      .expectOne((req) =>
+        req.url === '/api/historial-auditoria' &&
+        req.params.get('areaId') === '2' &&
+        req.params.get('registroFinancieroId') === '8' &&
+        req.params.get('pagina') === '2',
+      )
+      .flush({ ...page, pagina: 2 });
   });
 });

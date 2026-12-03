@@ -3,7 +3,7 @@ import { ReportDetailView, ReportSummaryView } from '../models/report-view';
 /** Aggregate amounts may be zero, negative or exceed the individual record limit. */
 function decimal(source: string): string {
   if (!/^-?\d+(?:\.\d{1,2})?$/.test(source))
-    throw new Error('La API devolvió un importe de reporte no válido.');
+    throw new Error('No se pudo mostrar uno de los importes del reporte.');
   const [whole, fraction = ''] = source.split('.');
   const absolute = BigInt(whole.replace('-', '')).toString();
   return `${whole.startsWith('-') ? '-' : ''}${absolute}.${fraction.padEnd(2, '0')}`;

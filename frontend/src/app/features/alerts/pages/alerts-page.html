@@ -1,7 +1,7 @@
 <app-page-header
   eyebrow="SEGUIMIENTO DE ANOMALÍAS"
   title="Gestión de alertas"
-  description="Consulte evidencias y registre la revisión y el cierre de las alertas dentro de su alcance autorizado."
+  description="Consulte las evidencias y registre la revisión y el cierre de las alertas."
 />
 <app-alert-filters [busy]="list.loading() || mutating()" (apply)="filter($event)" /><app-feedback
   [message]="list.error()"
@@ -24,14 +24,14 @@
     <div class="table-responsive">
       <table class="table">
         <caption class="visually-hidden">
-          Alertas paginadas por el servidor
+          Alertas registradas
         </caption>
         <thead>
           <tr>
             <th scope="col">ID / estado</th>
             <th scope="col">Anomalía</th>
             <th scope="col">Fecha del evento / detección</th>
-            <th scope="col">Regla</th>
+            <th scope="col">Regla de detección</th>
             <th scope="col">Usuario / área</th>
             <th scope="col">Detalle</th>
           </tr>
@@ -50,12 +50,7 @@
                   >Detectada: {{ row.fechaHoraDeteccion | peruTimestamp }}</span
                 >
               </td>
-              <td>
-                {{ row.nombreRegla
-                }}<small class="d-block text-secondary"
-                  >ID {{ row.reglaAnomaliaId }} · {{ row.codigoRegla }}</small
-                >
-              </td>
+              <td>{{ ruleName(row) }}</td>
               <td>
                 {{ row.nombreUsuario ?? 'Sin usuario identificado' }}
                 @if (row.usuarioId !== null) {
@@ -79,7 +74,7 @@
           } @empty {
             <tr>
               <td colspan="6" class="empty-state">
-                No se encontraron alertas con los filtros y permisos actuales.
+                No se encontraron alertas con los filtros aplicados.
               </td>
             </tr>
           }
@@ -95,7 +90,7 @@
   }
 </section>
 <p class="form-text mt-3">
-  Las alertas se generan automáticamente. El listado y sus filtros respetan su alcance autorizado.
+  Las alertas se generan automáticamente cuando se detecta una anomalía.
 </p>
 @if (selected() !== null) {
   <app-information-dialog

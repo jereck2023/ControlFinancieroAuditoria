@@ -157,8 +157,7 @@
   }
 </section>
 <p class="form-text mt-3">
-  Las cuentas se activan o desactivan; no se eliminan. El servidor protege al último administrador
-  activo.
+  Desactive una cuenta para impedir su acceso. Debe quedar al menos un administrador activo.
 </p>
 @if (selected(); as user) {
   <app-confirmation-dialog
@@ -168,7 +167,7 @@
         ? 'Se desactivará la cuenta ' + user.userName + ' y sus sesiones dejarán de ser válidas.'
         : 'Se activará la cuenta ' +
           user.userName +
-          '. El servidor comprobará su asignación de área.'
+          '. Su área debe estar activa cuando su rol la requiera.'
     "
     [busy]="saving()"
     [error]="actionError()"

@@ -16,7 +16,7 @@
       No se guardaron sus cambios. Consulte la versión actual antes de intentar guardar nuevamente.
     </p>
     <p class="form-text">
-      Al cargarla se reemplazarán los valores del formulario por los del servidor.
+      Al cargarla, se reemplazarán los cambios sin guardar por los valores vigentes.
     </p>
     <button class="btn btn-primary" type="button" (click)="load()">Cargar versión actual</button>
   </section>
@@ -71,7 +71,8 @@
                 autocomplete="off"
                 aria-describedby="amount-help amount-error"
               /><small id="amount-help" class="form-text"
-                >Mayor que cero, hasta dos decimales. Sin separadores de miles.</small
+                >Ingresa un monto mayor que cero, con un máximo de dos decimales. Escribe el importe
+                sin separar los miles, por ejemplo, 1250.50.</small
               ><app-field-error [control]="form.controls.monto" errorId="amount-error" />
             </div>
           </div>
@@ -90,8 +91,8 @@
       <p>{{ scope() }}</p>
       <p>El monto se ingresa positivo tanto para ingresos como para egresos.</p>
       <p class="mb-0">
-        El sistema registra los cambios y comprueba que la versión no haya sido modificada por otra
-        persona.
+        Los cambios quedan en el historial. Si otra persona edita el registro mientras lo tiene
+        abierto, deberá consultar los datos actualizados antes de guardar.
       </p>
     </aside>
   </div>

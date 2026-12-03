@@ -1,11 +1,11 @@
 <app-page-header
   eyebrow="DOCUMENTOS FINANCIEROS"
   [title]="document()?.nombreArchivo ?? 'Detalle del documento'"
-  description="Operaciones estructuradas del documento importado."
+  description="Consulte las operaciones del documento importado."
   ><a routerLink="/documentos" class="btn btn-outline-secondary">Volver a documentos</a>
   @if (document()) {
     <button type="button" class="btn btn-primary" [disabled]="downloading()" (click)="export()">
-      {{ downloading() ? 'Preparando…' : 'Exportar documento completo' }}
+      {{ downloading() ? 'Preparando Excel…' : 'Exportar a Excel' }}
     </button>
   }
 </app-page-header>
@@ -26,10 +26,6 @@
       <dt class="col-sm-3">Total de registros</dt>
       <dd class="col-sm-3">{{ item.totalRegistros }}</dd>
     </dl>
-    <details class="mt-3">
-      <summary>Huella digital del archivo importado (SHA-256)</summary>
-      <code class="text-break d-block mt-2">{{ item.hashArchivo }}</code>
-    </details>
   </section>
   <section class="panel">
     <div class="panel-heading">
@@ -45,8 +41,8 @@
     />
   </section>
   <p class="form-text mt-3">
-    Los filtros afectan solo la tabla. La exportación incluye el documento completo con sus
-    registros actuales.
+    El Excel incluye todas las operaciones actuales de este documento, incluso las que quedan
+    fuera de los filtros de la tabla.
   </p>
 } @else {
   <button type="button" class="btn btn-outline-secondary" (click)="load()">

@@ -57,7 +57,8 @@ describe('Importación en hora de Perú (páginas, HTTP simulado)', () => {
     expect(detailElement.querySelector('dl')?.textContent).toContain('Fecha de importación');
     expect(detailElement.querySelector('dl')?.textContent).toContain(expected);
     expect(detailElement.querySelector('dl')?.textContent).toContain('12');
-    expect(detailElement.textContent).toContain('hash-qa');
+    expect(detailElement.textContent).not.toContain('hash-qa');
+    expect(detailElement.textContent).not.toContain('SHA-256');
     http.expectNone((request) => request.method !== 'GET');
   });
 });

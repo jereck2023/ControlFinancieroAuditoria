@@ -39,6 +39,8 @@ describe('Alert lifecycle UI (simulated HTTP)', () => {
       http = TestBed.inject(HttpTestingController);
     http.expectOne((r) => r.url === '/api/alertas').flush(alertPage());
     await fixture.whenStable();
+    http.expectOne('/api/areas').flush([]);
+    await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     el.querySelector<HTMLButtonElement>('[aria-label="Ver alerta 7"]')!.click();
     http.expectOne('/api/alertas/7').flush(alertFixture({ estado: state }));
@@ -60,6 +62,11 @@ describe('Alert lifecycle UI (simulated HTTP)', () => {
     expect(s.el.querySelector('section#alert-detail')).toBeNull();
     expect(s.el.querySelector('dialog pre, dialog details')).toBeNull();
     expect(s.el.textContent).not.toContain('Ver evidencias completas');
+    expect(s.el.textContent).not.toContain('MODIFICACION_REITERADA');
+    const label = 'Modificaciones reiteradas sobre un mismo campo';
+    expect(s.el.querySelector('#alert-rule option:nth-child(2)')?.textContent?.trim()).toBe(label);
+    expect(s.el.querySelector('tbody')?.textContent).toContain(label);
+    expect(s.el.querySelector('dialog')?.textContent).toContain(label);
     expect(s.el.querySelector('dialog')?.textContent).toContain('Historial de auditoría');
     expect(s.el.querySelector('a[href="/historial-auditoria"]')).not.toBeNull();
     expect(s.el.querySelector('a[href="/bitacora-actividades"]')).not.toBeNull();
@@ -145,6 +152,7 @@ describe('Alert lifecycle UI (simulated HTTP)', () => {
     });
     http.expectOne((r) => r.url === '/api/alertas').flush(alertPage({ alertas: [item] }));
     await fixture.whenStable();
+    http.expectOne('/api/areas').flush([]);
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('tbody')?.textContent).toContain('11/11/2026 18:24:42');
     el.querySelector<HTMLButtonElement>('[aria-label="Ver alerta 142"]')!.click();
@@ -322,6 +330,7 @@ describe('Alert lifecycle UI (simulated HTTP)', () => {
       .expectOne((r) => r.url === '/api/alertas')
       .flush(alertPage({ totalRegistros: 21, totalPaginas: 2 }));
     await fixture.whenStable();
+    http.expectOne('/api/areas').flush([]);
     const el = fixture.nativeElement as HTMLElement;
     click(el, 'Siguiente');
     http
@@ -347,6 +356,7 @@ describe('Alert lifecycle UI (simulated HTTP)', () => {
       .expectOne((r) => r.url === '/api/alertas')
       .flush(alertPage({ totalRegistros: 21, totalPaginas: 2 }));
     await fixture.whenStable();
+    http.expectOne('/api/areas').flush([]);
     const el = fixture.nativeElement as HTMLElement;
     const state = el.querySelector<HTMLSelectElement>('#alert-state')!;
     state.value = 'Pendiente';

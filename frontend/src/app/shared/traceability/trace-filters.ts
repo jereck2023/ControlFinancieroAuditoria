@@ -2,10 +2,14 @@ import { retainForm } from '../navigation/query-memory';
 import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FieldError } from '../forms/field-error';
+import { Session } from '../../core/auth/session';
+import { AreaFilter } from '../../features/areas/components/area-filter';
 import { TraceFiltersValue, optionalId, optionalPeruDate, peruDateRange } from './trace-query';
+import { activityLabels } from './activity-labels';
 
 const defaults: TraceFiltersValue = {
   usuarioId: null,
+  areaId: null,
   documentoFinancieroId: null,
   registroFinancieroId: null,
   tipoAccion: '',
@@ -17,7 +21,7 @@ const defaults: TraceFiltersValue = {
 
 @Component({
   selector: 'app-trace-filters',
-  imports: [ReactiveFormsModule, FieldError],
+  imports: [ReactiveFormsModule, FieldError, AreaFilter],
   templateUrl: './trace-filters.html',
 })
 export class TraceFilters {
@@ -25,9 +29,12 @@ export class TraceFilters {
   readonly busy = input(false);
   readonly apply = output<TraceFiltersValue>();
   private readonly fb = inject(FormBuilder);
+  protected readonly auditor = inject(Session).identity()?.roles.includes('Auditor') ?? false;
+  protected readonly activityOptions = Object.values(activityLabels);
   protected readonly form = this.fb.group(
     {
       usuarioId: this.fb.control<number | null>(null, optionalId),
+      areaId: this.fb.control<number | null>(null, optionalId),
       documentoFinancieroId: this.fb.control<number | null>(null, optionalId),
       registroFinancieroId: this.fb.control<number | null>(null, optionalId),
       tipoAccion: this.fb.nonNullable.control<TraceFiltersValue['tipoAccion']>(''),
@@ -43,7 +50,10 @@ export class TraceFilters {
   }
   protected submit(): void {
     this.form.markAllAsTouched();
-    if (this.form.valid && !this.busy()) this.apply.emit(this.form.getRawValue());
+    if (this.form.valid && !this.busy()) {
+      const value = this.form.getRawValue();
+      this.apply.emit({ ...value, areaId: this.auditor ? value.areaId : null });
+    }
   }
   protected clear(): void {
     this.form.reset(defaults);

@@ -15,6 +15,8 @@ import { PageHeader } from '../../../shared/ui/page-header';
 import { Feedback } from '../../../shared/ui/feedback';
 import { Pagination } from '../../../shared/ui/pagination';
 import { InformationDialog } from '../../../shared/ui/information-dialog';
+import { activityLabel } from '../../../shared/traceability/activity-labels';
+import { reportActivityFields } from '../models/report-activity-detail';
 
 @Component({
   selector: 'app-activity-page',
@@ -36,6 +38,8 @@ import { InformationDialog } from '../../../shared/ui/information-dialog';
   `,
 })
 export class ActivityPage {
+  protected readonly activityLabel = activityLabel;
+  protected readonly reportActivityFields = reportActivityFields;
   private readonly api = inject(ActivityApi);
   protected readonly list = new QueryState<ActivityQuery, ActivityPageResponse>((query) =>
     this.api.list(query),

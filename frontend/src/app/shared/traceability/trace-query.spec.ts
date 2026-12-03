@@ -14,10 +14,11 @@ import { utcTimestamp } from './utc-timestamp';
 describe('Trace query dates, IDs and endpoint-specific filters', () => {
   const value: TraceFiltersValue = {
     usuarioId: 8,
+    areaId: 12,
     documentoFinancieroId: 4,
     registroFinancieroId: 6,
     tipoAccion: 'Modificacion',
-    tipoActividad: ' LoginExitoso ',
+    tipoActividad: ' Inicio de sesión correcto ',
     fechaDesde: '2026-11-11T01:02',
     fechaHasta: '2026-11-11T02:03:04',
     tamanoPagina: 50,
@@ -43,11 +44,12 @@ describe('Trace query dates, IDs and endpoint-specific filters', () => {
     expect(optionalUtcDate(new FormControl('2026-02-29T12:03:04'))).not.toBeNull();
     expect(optionalUtcDate(new FormControl('0000-01-01T00:00'))).not.toBeNull();
   });
-  it('never adds unsupported activity, result, area or record filters', () => {
+  it('combines area with other filters and retains the supported fields for each query', () => {
     expect(historyQuery(value)).toEqual({
       pagina: 1,
       tamanoPagina: 50,
       usuarioId: 8,
+      areaId: 12,
       documentoFinancieroId: 4,
       registroFinancieroId: 6,
       tipoAccion: 'Modificacion',
@@ -58,8 +60,12 @@ describe('Trace query dates, IDs and endpoint-specific filters', () => {
     expect(query.tipoActividad).toBe('LoginExitoso');
     expect(query).not.toHaveProperty('registroFinancieroId');
     expect(query).not.toHaveProperty('tipoAccion');
-    expect(query).not.toHaveProperty('areaId');
+    expect(query.areaId).toBe(12);
     expect(query).not.toHaveProperty('resultado');
+    expect(activityQuery({ ...value, areaId: null })).not.toHaveProperty('areaId');
+    expect(activityQuery({ ...value, tipoActividad: ' LoginExitoso ' }).tipoActividad).toBe(
+      'LoginExitoso',
+    );
   });
   it('does not interpret suffix-free database UTC timestamps as local dates', () => {
     expect(utcTimestamp('2026-11-11T15:25:30')).toBe('11/11/2026 15:25:30');

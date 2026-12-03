@@ -45,7 +45,7 @@ export class Session {
 
   start(token: string): void {
     const identity = readJwt(token);
-    if (!identity) throw new Error('La API devolvió una sesión inválida o vencida.');
+    if (!identity) throw new Error('No se pudo iniciar la sesión. Ingrese sus credenciales nuevamente.');
     try {
       sessionStorage.setItem(STORAGE_KEY, token);
     } catch {

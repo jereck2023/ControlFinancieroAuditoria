@@ -1,7 +1,7 @@
 <app-page-header
   eyebrow="TRAZABILIDAD INSTITUCIONAL"
   title="Bitácora de actividades"
-  description="Consulte las actividades y resultados registrados por el sistema dentro de su alcance autorizado."
+  description="Consulte las actividades registradas y su resultado."
 />
 <app-trace-filters mode="activity" [busy]="list.loading()" (apply)="filter($event)" />
 <app-feedback [message]="list.error()" />
@@ -23,7 +23,7 @@
     <div class="table-responsive">
       <table class="table">
         <caption class="visually-hidden">
-          Bitácora de actividades paginada por el servidor
+          Bitácora de actividades
         </caption>
         <thead>
           <tr>
@@ -48,7 +48,7 @@
                   <span class="d-block small text-secondary">ID {{ row.usuarioId }}</span>
                 }
               </td>
-              <td>{{ row.tipoActividad }}</td>
+              <td>{{ activityLabel(row.tipoActividad) }}</td>
               <td>
                 <span
                   class="status"
@@ -88,7 +88,7 @@
           } @empty {
             <tr>
               <td colspan="8" class="empty-state">
-                No se encontraron actividades con los filtros y permisos actuales.
+                No se encontraron actividades con los filtros aplicados.
               </td>
             </tr>
           }
@@ -104,8 +104,7 @@
   }
 </section>
 <p class="form-text mt-3">
-  La paginación y los filtros se aplican en el servidor. La bitácora no se edita ni se elimina desde
-  esta aplicación.
+  Las actividades registradas son de solo lectura.
 </p>
 @if (selected() !== null) {
   <app-information-dialog [title]="'Detalle de actividad ' + selected()" (dismiss)="closeDetail()">
@@ -125,7 +124,7 @@
             }
           </dd>
           <dt class="col-sm-3">Tipo de actividad</dt>
-          <dd class="col-sm-9">{{ item.tipoActividad }}</dd>
+          <dd class="col-sm-9">{{ activityLabel(item.tipoActividad) }}</dd>
           <dt class="col-sm-3">Resultado</dt>
           <dd class="col-sm-9">{{ item.resultado }}</dd>
           <dt class="col-sm-3">Área</dt>
@@ -136,9 +135,18 @@
           <dd class="col-sm-9">{{ item.direccionIp ?? 'No registrada' }}</dd>
         </dl>
         <h3 class="h6">Descripción de la actividad</h3>
-        <p class="activity-description mb-0">
-          {{ item.detalle ?? 'Sin detalle adicional registrado.' }}
-        </p>
+        @if (reportActivityFields(item); as fields) {
+          <dl class="row mb-0">
+            @for (field of fields; track $index) {
+              <dt class="col-sm-3">{{ field.label }}</dt>
+              <dd class="col-sm-9">{{ field.value }}</dd>
+            }
+          </dl>
+        } @else {
+          <p class="activity-description mb-0">
+            {{ item.detalle ?? 'Sin detalle adicional registrado.' }}
+          </p>
+        }
       }
     </div>
   </app-information-dialog>

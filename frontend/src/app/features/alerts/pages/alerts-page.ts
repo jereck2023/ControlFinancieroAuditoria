@@ -7,6 +7,7 @@ import { AlertsApi } from '../data-access/alerts-api';
 import { AlertQuery, AlertAction } from '../models/requests/alert-requests';
 import { AlertPageResponse, AlertDetailResponse } from '../models/responses/alert-responses';
 import { validAlertVersion } from '../models/alert-view';
+import { alertRuleName } from '../models/alert-rules';
 import { AccessPolicy } from '../../../core/auth/access-policy';
 import { errorMessage } from '../../../core/http/api-error';
 import { QueryState } from '../../../shared/http/query-state';
@@ -33,6 +34,7 @@ import { AlertDetail } from '../components/alert-detail';
   templateUrl: './alerts-page.html',
 })
 export class AlertsPage {
+  protected readonly ruleName = alertRuleName;
   private readonly api = inject(AlertsApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly policy = inject(AccessPolicy);

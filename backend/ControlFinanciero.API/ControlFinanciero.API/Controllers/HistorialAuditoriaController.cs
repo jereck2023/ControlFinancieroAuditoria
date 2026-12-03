@@ -28,6 +28,7 @@ namespace ControlFinanciero.API.Controllers
             [FromQuery] int? registroFinancieroId,
             [FromQuery] int? documentoFinancieroId,
             [FromQuery] int? usuarioId,
+            [FromQuery] int? areaId,
             [FromQuery] string? tipoAccion,
             [FromQuery] DateTime? fechaDesde,
             [FromQuery] DateTime? fechaHasta,
@@ -64,6 +65,10 @@ namespace ControlFinanciero.API.Controllers
                     mensaje = "El identificador del usuario no es válido."
                 });
 
+            var esAuditor = User.IsInRole(Roles.Auditor);
+            if (esAuditor && areaId is <= 0)
+                return BadRequest(new { mensaje = "El área seleccionada no es válida." });
+
             if (fechaDesde.HasValue && fechaHasta.HasValue &&
                 fechaDesde.Value > fechaHasta.Value)
                 return BadRequest(new
@@ -87,10 +92,15 @@ namespace ControlFinanciero.API.Controllers
                 .AsNoTracking()
                 .AsQueryable();
 
-            if (!User.IsInRole(Roles.Auditor))
+            if (!esAuditor)
             {
                 consulta = consulta.Where(h =>
                     h.RegistroFinanciero.AreaId == usuario.AreaId);
+            }
+            else if (areaId.HasValue)
+            {
+                consulta = consulta.Where(h =>
+                    h.RegistroFinanciero.AreaId == areaId.Value);
             }
 
             if (registroFinancieroId.HasValue)

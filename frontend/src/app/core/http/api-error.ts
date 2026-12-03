@@ -4,7 +4,7 @@ export function errorMessage(error: unknown): string {
   if (!(error instanceof HttpErrorResponse))
     return error instanceof Error ? error.message : 'No se pudo completar la operación.';
   if (error.status === 0)
-    return 'No se pudo conectar con la API. Compruebe la conexión y vuelva a intentar.';
+    return 'No se pudo conectar con el sistema. Compruebe su conexión e intente nuevamente.';
   let body: unknown = error.error;
   if (typeof body === 'string') {
     try {

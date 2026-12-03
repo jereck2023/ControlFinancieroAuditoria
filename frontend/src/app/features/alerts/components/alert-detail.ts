@@ -6,6 +6,7 @@ import { PeruTimestamp } from '../../../shared/traceability/peru-timestamp';
 import { AlertDetailResponse } from '../models/responses/alert-responses';
 import { AlertAction } from '../models/requests/alert-requests';
 import { alertEvidence, alertFieldLabel } from '../models/alert-view';
+import { alertRuleName } from '../models/alert-rules';
 import { AlertActions } from './alert-actions';
 import { AlertStatus } from './alert-status';
 @Component({
@@ -28,6 +29,7 @@ export class AlertDetail {
   readonly prepare = output<void>();
   protected readonly policy = inject(AccessPolicy);
   protected readonly fieldLabel = alertFieldLabel;
+  protected readonly ruleName = alertRuleName;
   private readonly session = inject(Session);
   protected readonly evidence = computed(() => alertEvidence(this.alert().evidenciasJson));
   protected readonly mayAct = computed(

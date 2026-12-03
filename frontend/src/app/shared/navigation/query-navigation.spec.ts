@@ -496,6 +496,11 @@ describe('Regreso a consultas con rutas reales y HTTP simulado', () => {
   ])(
     'recupera fechas, IDs, estado, tamaño y página en $path; Limpiar filtros sigue vigente',
     async ({ path, url, prefix, rows }) => {
+      const loadAreas = async () => {
+        await stable();
+        http.expectOne('/api/areas').flush([{ areaId: 2, nombre: 'Área histórica', activo: false }]);
+        await stable();
+      };
       const row =
         rows === 'alertas'
           ? alertFixture()
@@ -525,15 +530,15 @@ describe('Regreso a consultas con rutas reales y HTTP simulado', () => {
       }
       await harness.navigateByUrl(path);
       http.expectOne((r) => r.url === url).flush(response(1, 20));
-      await stable();
+      await loadAreas();
       value('#' + prefix + '-user', '7');
+      value('#' + prefix + '-area', '2', 'change');
       value('#' + prefix + '-from', '2026-11-01T00:00:00');
       value('#' + prefix + '-until', '2026-11-30T23:59:59');
       value('#' + prefix + '-size', '50', 'change');
       if (prefix === 'alert') {
         value('#alert-state', 'Pendiente', 'change');
-        value('#alert-area', '2');
-        value('#alert-rule', '1');
+        value('#alert-rule', 'Modificaciones reiteradas sobre un mismo campo', 'change');
       } else {
         value('#trace-document', '11');
         if (path === '/historial-auditoria') {
@@ -545,13 +550,20 @@ describe('Regreso a consultas con rutas reales y HTTP simulado', () => {
       const applied = http.expectOne((r) => r.url === url);
       const criteria = applied.request.params;
       expect(criteria.get('usuarioId')).toBe('7');
+      expect(criteria.get('areaId')).toBe('2');
       expect(criteria.get('fechaDesde')).toBe('2026-11-01T05:00:00.0000000Z');
       expect(criteria.get('fechaHasta')).toBe('2026-12-01T04:59:59.9999999Z');
       expect(criteria.get('tamanoPagina')).toBe('50');
+      if (prefix === 'alert') {
+        expect(criteria.get('estado')).toBe('Pendiente');
+        expect(criteria.get('reglaAnomaliaId')).toBe('1');
+      }
       applied.flush(response(1, 50));
       await stable();
       await click('Siguiente');
-      http.expectOne((r) => r.url === url && r.params.get('pagina') === '2').flush(response(2, 50));
+      const next = http.expectOne((r) => r.url === url && r.params.get('pagina') === '2');
+      if (prefix === 'alert') expect(next.request.params.get('reglaAnomaliaId')).toBe('1');
+      next.flush(response(2, 50));
       await stable();
       await harness.navigateByUrl('/inicio');
       await harness.navigateByUrl(path);
@@ -563,8 +575,15 @@ describe('Regreso a consultas con rutas reales y HTTP simulado', () => {
           .every((key) => restored.request.params.get(key) === criteria.get(key)),
       ).toBe(true);
       expect(restored.request.params.get('pagina')).toBe('2');
+      if (prefix === 'alert') expect(restored.request.params.get('reglaAnomaliaId')).toBe('1');
       restored.flush(response(2, 50));
-      await stable();
+      await loadAreas();
+      if (prefix === 'alert') {
+        expect(
+          element().querySelector<HTMLSelectElement>('#alert-rule')?.selectedOptions[0].text,
+        ).toBe('Modificaciones reiteradas sobre un mismo campo');
+      }
+      expect(element().querySelector<HTMLSelectElement>('#' + prefix + '-area')?.selectedOptions[0]?.textContent?.trim()).toBe('Área histórica (inactiva)');
       expect(element().querySelector<HTMLInputElement>('#' + prefix + '-user')!.value).toBe('7');
       expect(element().querySelector<HTMLInputElement>('#' + prefix + '-from')!.value).toBe(
         '2026-11-01T00:00',
@@ -581,7 +600,7 @@ describe('Regreso a consultas con rutas reales y HTTP simulado', () => {
       http
         .expectOne((r) => r.url === url && r.params.get('pagina') === '2')
         .flush(response(2, 50, 1));
-      await stable();
+      await loadAreas();
       const adjusted = http.expectOne((r) => r.url === url && r.params.get('pagina') === '1');
       expect(adjusted.request.params.get('usuarioId')).toBe('7');
       adjusted.flush(response(1, 50, 1));
@@ -589,7 +608,9 @@ describe('Regreso a consultas con rutas reales y HTTP simulado', () => {
       await click('Limpiar filtros');
       const cleared = http.expectOne((r) => r.url === url);
       expect(cleared.request.params.get('usuarioId')).toBeNull();
+      expect(cleared.request.params.get('areaId')).toBeNull();
       expect(cleared.request.params.get('fechaDesde')).toBeNull();
+      expect(cleared.request.params.get('reglaAnomaliaId')).toBeNull();
       expect(cleared.request.params.get('pagina')).toBe('1');
       expect(cleared.request.params.get('tamanoPagina')).toBe('20');
       cleared.flush(response(1, 20));
@@ -599,7 +620,7 @@ describe('Regreso a consultas con rutas reales y HTTP simulado', () => {
       const final = http.expectOne((r) => r.url === url);
       expect(final.request.params.get('usuarioId')).toBeNull();
       final.flush(response(1, 20));
-      await stable();
+      await loadAreas();
       expect(element().querySelector<HTMLInputElement>('#' + prefix + '-user')!.value).toBe('');
     },
   );

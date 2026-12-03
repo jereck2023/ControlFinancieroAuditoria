@@ -1,7 +1,7 @@
 <app-page-header
   eyebrow="CONSULTA INSTITUCIONAL"
   title="Reportes financieros"
-  description="Genere un resumen o consulte el detalle de las operaciones dentro de su alcance autorizado."
+  description="Genere un resumen o consulte las operaciones de un período."
 />
 <app-report-filters [busy]="state.loading() || downloading()" (apply)="generate($event)" />
 <app-feedback [message]="state.error()" /><app-feedback [message]="downloadError()" />
@@ -36,13 +36,15 @@
       </button>
     </div>
     <p class="form-text mt-3 mb-0">
-      La exportación incluye todos los resultados de los filtros del reporte generado, sin limitarse
-      a esta página. Los cambios del formulario se aplican al generar nuevamente. El detalle se
-      exporta hasta un máximo de 10000 operaciones.
+      El Excel incluye el reporte generado con los filtros aplicados, aunque los resultados ocupen
+      varias páginas. Si cambia los filtros, vuelva a generar el reporte antes de descargarlo.
+      @if (result.kind === 'detalle') {
+        El reporte de detalle permite exportar hasta 10 000 operaciones.
+      }
     </p>
     <p class="form-text mt-2 mb-0">
-      El Excel generado por la API puede redondear importes de más de 15 cifras significativas. La
-      consulta en pantalla conserva los decimales recibidos de la API.
+      Excel puede redondear importes con más de 15 cifras significativas. Consulte el reporte en
+      pantalla para ver el importe completo.
     </p>
   </section>
   @if (result.kind === 'resumen') {
@@ -73,7 +75,6 @@
     <section class="panel">
       <div class="panel-heading">
         <h2>Operaciones del período</h2>
-        <span class="small text-secondary">Paginación del servidor</span>
       </div>
       <app-report-movements [rows]="result.data.registros" /><app-pagination
         [total]="result.data.totalRegistros"

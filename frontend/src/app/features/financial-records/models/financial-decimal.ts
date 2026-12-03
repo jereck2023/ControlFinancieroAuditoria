@@ -37,7 +37,7 @@ export function parseFinancialJson(text: string): unknown {
       throw new Error('Actualice el navegador para consultar importes sin pérdida de precisión.');
     const amount = normalizeAmount(context.source);
     if (!amount)
-      throw new Error('La API devolvió un importe fuera del formato financiero esperado.');
+      throw new Error('No se pudo mostrar el importe del registro.');
     return amount;
   });
 }

@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { from, mergeMap, Observable, throwError } from 'rxjs';
 
 export function downloadXlsx(response: HttpResponse<Blob>, fallback: string): void {
-  if (!response.body?.size) throw new Error('La API devolvió un archivo vacío.');
+  if (!response.body?.size) throw new Error('El archivo está vacío. Intente descargarlo nuevamente.');
   const disposition = response.headers.get('Content-Disposition') ?? '';
   const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
   const plain = disposition.match(/filename="?([^";]+)"?/i)?.[1];

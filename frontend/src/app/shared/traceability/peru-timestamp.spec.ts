@@ -36,6 +36,7 @@ describe('Hora de Perú en auditoría y bitácora', () => {
   it('envía los mismos límites convertidos desde ambos módulos', () => {
     const value = {
       usuarioId: null,
+      areaId: null,
       documentoFinancieroId: null,
       registroFinancieroId: null,
       tipoAccion: '' as const,

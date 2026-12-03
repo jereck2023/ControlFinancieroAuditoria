@@ -8,10 +8,10 @@ Se revisaron los controladores `HistorialAuditoriaController` y `BitacoraActivid
 
 | Recurso                     | Operaciones              | Filtros reales                                                                                                                                               |
 | --------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/api/historial-auditoria`  | GET listado, GET `/{id}` | `usuarioId`, `documentoFinancieroId`, `registroFinancieroId`, `tipoAccion` (`Creacion`/`Modificacion`), `fechaDesde`, `fechaHasta`, `pagina`, `tamanoPagina` |
-| `/api/bitacora-actividades` | GET listado, GET `/{id}` | `usuarioId`, `documentoFinancieroId`, `tipoActividad` exacto, `fechaDesde`, `fechaHasta`, `pagina`, `tamanoPagina`                                           |
+| `/api/historial-auditoria`  | GET listado, GET `/{id}` | `areaId` (Auditor), `usuarioId`, `documentoFinancieroId`, `registroFinancieroId`, `tipoAccion` (`Creacion`/`Modificacion`), `fechaDesde`, `fechaHasta`, `pagina`, `tamanoPagina` |
+| `/api/bitacora-actividades` | GET listado, GET `/{id}` | `areaId` (Auditor), `usuarioId`, `documentoFinancieroId`, `tipoActividad` exacto, `fechaDesde`, `fechaHasta`, `pagina`, `tamanoPagina` |
 
-Ambas respuestas paginadas incluyen `pagina`, `tamanoPagina`, `totalRegistros`, `totalPaginas` y `registros`. El servidor permite tamaños de 1 a 100; la interfaz ofrece 10, 20, 50 y 100. No hay filtros por área o resultado, catálogo de tipos de actividad, edición, eliminación ni exportación de estos recursos. No se agregaron capacidades sustitutas.
+Ambas respuestas paginadas incluyen `pagina`, `tamanoPagina`, `totalRegistros`, `totalPaginas` y `registros`. El servidor permite tamaños de 1 a 100. La interfaz ofrece 10, 20, 50 y 100. El Auditor puede seleccionar el área por su nombre, incluidas las inactivas. El servidor aplica este filtro antes del conteo y la paginación. La interfaz de bitácora sugiere nombres de actividades y envía el tipo correspondiente para una búsqueda exacta.
 
 Auditor tiene alcance global, incluso si su área está inactiva. JefeArea sin Administrador requiere área asignada y activa; el servidor restringe listado y detalle a esa área. Administrador por sí solo y Administrador + JefeArea sin Auditor reciben 403. Si se incluye Auditor, prevalece su alcance global, como ocurre en los controladores. Un detalle de otra área consultado por JefeArea recibe 404. Los filtros no amplían ese alcance.
 
