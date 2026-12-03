@@ -231,7 +231,13 @@ namespace ControlFinanciero.API.Services
 
                 return Campos.Where(campo => anteriores.TryGetProperty(campo, out var anterior) &&
                     nuevos.TryGetProperty(campo, out var nuevo) &&
-                    !string.Equals(anterior.GetRawText(), nuevo.GetRawText(), StringComparison.Ordinal)).ToArray();
+                    (campo == "Monto" &&
+                     anterior.ValueKind == JsonValueKind.Number &&
+                     nuevo.ValueKind == JsonValueKind.Number &&
+                     anterior.TryGetDecimal(out var montoAnterior) &&
+                     nuevo.TryGetDecimal(out var montoNuevo)
+                        ? montoAnterior != montoNuevo
+                        : !string.Equals(anterior.GetRawText(), nuevo.GetRawText(), StringComparison.Ordinal))).ToArray();
             }
             catch (JsonException)
             {
